@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Trash2 } from "lucide-react";
+import OrgWalletPanel from "../../components/super-admin/OrgWalletPanel";
 import {
     addPayment,
     apiMessage,
@@ -320,6 +321,9 @@ export default function SuperAdminOrganizationDetail() {
                     </div>
                 </div>
             </div>
+
+            {/* Wallet: balance, credit/debit, special prices, ledger */}
+            <OrgWalletPanel orgId={orgId} />
 
             {/* Payment history */}
             <div className={box}>

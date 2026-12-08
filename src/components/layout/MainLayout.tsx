@@ -93,6 +93,13 @@ export default function MainLayout() {
       };
     }
 
+    if (path.startsWith("/wallet")) {
+      return {
+        title: "Wallet",
+        subtitle: "Balance, recharge and message charges",
+      };
+    }
+
     if (path.startsWith("/templates")) {
       return {
         title: "Templates",

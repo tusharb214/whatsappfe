@@ -75,7 +75,9 @@ export default function SuperAdminFeatures() {
             setShowForm(false);
             setEditingId(null);
             setForm(empty);
-        }, editingId ? "Feature updated." : "Feature created. It is OFF for every organization until you turn it on.");
+        }, editingId ? "Feature updated." : form.defaultEnabled
+            ? "Feature created. It is ON for every organization; switch it OFF per organization on Organizations & billing."
+            : "Feature created. It is OFF for every organization until you turn it on.");
 
     return (
         <div className="space-y-5 p-4 sm:p-6">

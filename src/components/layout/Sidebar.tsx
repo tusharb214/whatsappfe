@@ -17,6 +17,9 @@
   CreditCard,
   Plug,
   ToggleRight,
+  Wallet,
+  IndianRupee,
+  LineChart,
 } from "lucide-react";
 
 import { useState } from "react";
@@ -458,6 +461,32 @@ export default function Sidebar({
               </GuardedNavLink>
 
 
+              {/* Wallet: balance and recharge */}
+
+              <GuardedNavLink
+                to="/wallet"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `sidebar-nav-item ${
+                    isActive
+                      ? "sidebar-nav-item-active"
+                      : ""
+                  }`
+                }
+              >
+
+                <Wallet
+                  size={18}
+                  strokeWidth={1.9}
+                />
+
+                <span>
+                  Wallet
+                </span>
+
+              </GuardedNavLink>
+
+
               {/* =====================================
                   ADMIN AREA
                  ===================================== */}
@@ -694,6 +723,58 @@ export default function Sidebar({
 
                 <span>
                   Features
+                </span>
+
+              </GuardedNavLink>
+
+
+              {/* Rate card: price per message */}
+
+              <GuardedNavLink
+                to="/super-admin/rate-cards"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `sidebar-nav-item ${
+                    isActive
+                      ? "sidebar-nav-item-active"
+                      : ""
+                  }`
+                }
+              >
+
+                <IndianRupee
+                  size={18}
+                  strokeWidth={1.9}
+                />
+
+                <span>
+                  Rate card
+                </span>
+
+              </GuardedNavLink>
+
+
+              {/* Wallet report: charged, Meta cost, profit */}
+
+              <GuardedNavLink
+                to="/super-admin/wallet-report"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `sidebar-nav-item ${
+                    isActive
+                      ? "sidebar-nav-item-active"
+                      : ""
+                  }`
+                }
+              >
+
+                <LineChart
+                  size={18}
+                  strokeWidth={1.9}
+                />
+
+                <span>
+                  Wallet report
                 </span>
 
               </GuardedNavLink>
