@@ -21,6 +21,12 @@ const bodyExamples = (t: WhatsAppTemplate): string[] => {
   const ex = component(t, "BODY")?.example as { body_text?: string[][] } | undefined;
   return ex?.body_text?.[0] ?? [];
 };
+/** Sample image/video Meta stored (a Meta-hosted URL after sync; may expire after some time). */
+const headerSampleUrl = (t: WhatsAppTemplate): string | undefined => {
+  const ex = component(t, "HEADER")?.example as { header_handle?: string[] } | undefined;
+  const v = ex?.header_handle?.[0];
+  return v && /^https?:\/\//.test(v) ? v : undefined;
+};
 const headerExample = (t: WhatsAppTemplate): string => {
   const ex = component(t, "HEADER")?.example as { header_text?: string[] } | undefined;
   return ex?.header_text?.[0] ?? "";
@@ -132,7 +138,11 @@ export default function TemplateDetails() {
           {header && (
             <div>
               <div className="text-xs uppercase text-slate-500">Header ({header.format})</div>
-              <div className="mt-1 text-slate-800">{header.format === "TEXT" ? header.text : `${header.format?.toLowerCase()} chosen per campaign`}</div>
+              <div className="mt-1 text-slate-800">
+                {header.format === "TEXT"
+                  ? header.text
+                  : `Sample ${header.format?.toLowerCase()} below was sent to Meta for review. The actual ${header.format?.toLowerCase()} is chosen per campaign.`}
+              </div>
             </div>
           )}
           <div>
@@ -167,6 +177,7 @@ export default function TemplateDetails() {
         <div>
           <div className="mb-2 text-xs font-medium uppercase text-slate-500">Preview</div>
           <TemplatePreview headerFormat={header?.format ?? null} headerText={fill(header?.text, [headerExample(t)])}
+            headerMediaUrl={headerSampleUrl(t)}
             body={fill(body?.text, samples)} footer={footer?.text} buttons={buttons} />
         </div>
       </div>
