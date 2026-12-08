@@ -11,7 +11,7 @@ import {
     type PlatformFeature,
 } from "../../api/superAdminApi";
 
-const empty: FeatureRequest = { code: "", name: "", description: "", apiPatterns: "", uiPaths: "", defaultEnabled: false, active: true };
+const empty: FeatureRequest = { code: "", name: "", description: "", apiPatterns: "", uiPaths: "", defaultEnabled: true, active: true };
 const input = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500";
 
 export default function SuperAdminFeatures() {
@@ -83,7 +83,7 @@ export default function SuperAdminFeatures() {
                 <div>
                     <h1 className="text-xl font-semibold text-slate-900">Features</h1>
                     <p className="text-sm text-slate-500">
-                        Define the features you sell. A feature that is OFF for an organization hides its pages and blocks its API and automation.
+                        Define a feature once (it stays ON for everyone). Then open an organization on Organizations &amp; billing and switch it OFF for that organization only. OFF hides its pages and blocks its API and automation.
                     </p>
                 </div>
                 <button type="button" onClick={() => { setShowForm(!showForm); setEditingId(null); setForm(empty); }}
@@ -122,7 +122,7 @@ export default function SuperAdminFeatures() {
                     <div className="flex flex-wrap gap-4 text-sm text-slate-700">
                         <label className="flex items-center gap-2">
                             <input type="checkbox" checked={form.defaultEnabled} onChange={(e) => setForm({ ...form, defaultEnabled: e.target.checked })} />
-                            On by default for organizations without their own setting
+                            On for every organization (untick only if most organizations should NOT get it)
                         </label>
                         <label className="flex items-center gap-2">
                             <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
