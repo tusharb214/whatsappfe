@@ -89,7 +89,8 @@ export const variablesIn = (text: string | undefined) => {
 export const fillVariables = (text: string | undefined, values: string[]) =>
   (text ?? "").replace(/\{\{\s*(\d+)\s*\}\}/g, (all, n) => values[Number(n) - 1]?.trim() || all);
 
-export const component = (t: WhatsAppTemplate, type: string) => t.components?.find((c) => c.type === type);
+export const component = (t: WhatsAppTemplate, type: string) =>
+  Array.isArray(t.components) ? t.components.find((c) => c.type === type) : undefined;
 
 /** Common Meta language codes (any valid code can be typed). */
 export const LANGUAGE_SUGGESTIONS = [
