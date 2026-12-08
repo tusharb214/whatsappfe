@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Pause, Pencil, Play, RefreshCw, Trash2, XCircle } from "lucide-react";
+import { ArrowLeft, Pause, Pencil, Play, RefreshCw, RotateCcw, Trash2, XCircle } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { apiMessage } from "../../api/superAdminApi";
 import { money } from "../../api/walletApi";
@@ -14,6 +14,7 @@ import {
   pauseCampaign,
   recipientStatusLabel,
   resumeCampaign,
+  retryFailedCampaign,
   type CampaignDetail as Detail,
   type Recipient,
 } from "../../api/campaignApi";
@@ -133,6 +134,13 @@ export default function CampaignDetail() {
               <Play size={14} /> Resume
             </button>
           )}
+          {isAdmin && c.retryableFailed > 0 && ["RUNNING", "PAUSED", "COMPLETED"].includes(c.status) && (
+            <button type="button" disabled={busy}
+              onClick={() => void act(() => retryFailedCampaign(c.id), `Send again to ${c.retryableFailed} contacts whose message failed because of an account problem? Fix the problem in Meta first.`)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-sm text-white hover:bg-emerald-700">
+              <RotateCcw size={14} /> Retry failed ({c.retryableFailed})
+            </button>
+          )}
           {isAdmin && ["RUNNING", "SCHEDULED", "PAUSED"].includes(c.status) && (
             <button type="button" disabled={busy} onClick={() => void act(() => cancelCampaign(c.id), "Cancel the campaign? Messages not sent yet will not be sent.")}
               className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-sm text-red-600 hover:bg-red-50">
@@ -147,6 +155,7 @@ export default function CampaignDetail() {
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Paused: {c.pausedReason}
           {c.pausedReason.toLowerCase().includes("wallet") && <> <Link to="/wallet" className="underline">Recharge the wallet</Link>, then click Resume.</>}
+          {c.pausedReason.includes("131042") && <> Add a payment method in Meta Business Suite (Billing), then click Retry failed.</>}
         </div>
       )}
       {c.status === "SCHEDULED" && (

@@ -66,6 +66,7 @@ export interface CampaignDetail extends Campaign {
   sentTotal: number;
   deliveredTotal: number;
   charged: number;
+  retryableFailed: number;
   errors: { code: string; message: string | null; count: number }[];
 }
 
@@ -131,6 +132,7 @@ export const launchCampaign = async (id: number, scheduledAt?: string) =>
   (await api.post<CampaignDetail>(`/campaigns/${id}/launch`, { scheduledAt: scheduledAt || null })).data;
 export const pauseCampaign = async (id: number) => (await api.post<CampaignDetail>(`/campaigns/${id}/pause`)).data;
 export const resumeCampaign = async (id: number) => (await api.post<CampaignDetail>(`/campaigns/${id}/resume`)).data;
+export const retryFailedCampaign = async (id: number) => (await api.post<CampaignDetail>(`/campaigns/${id}/retry-failed`)).data;
 export const cancelCampaign = async (id: number) => (await api.post<CampaignDetail>(`/campaigns/${id}/cancel`)).data;
 export const pickerContacts = async (search: string) =>
   (await api.get<PickerContact[]>("/campaigns/contacts", { params: { search } })).data;
