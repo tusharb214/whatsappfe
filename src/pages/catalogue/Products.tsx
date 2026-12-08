@@ -12,6 +12,12 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import ImageUpload from "../../components/ImageUpload";
+import MediaGalleryUpload from "../../components/MediaGalleryUpload";
+import {
+    getProductMedia,
+    saveProductMedia,
+    type ProductMediaItem,
+} from "../../api/productMediaApi";
 import {
     createProduct,
     deactivateProduct,
@@ -69,6 +75,12 @@ export default function Products() {
     const [form, setForm] = useState<ProductForm>(emptyForm);
 
     const [saving, setSaving] = useState(false);
+
+    // Extra photos / videos (main photo stays in form.imageUrl)
+    const [media, setMedia] = useState<ProductMediaItem[]>([]);
+    const [mediaLoading, setMediaLoading] = useState(false);
+    // false if the saved list could not be loaded: then we must not overwrite it
+    const [mediaReady, setMediaReady] = useState(true);
     const [deletingId, setDeletingId] =
         useState<number | null>(null);
 
@@ -202,6 +214,9 @@ export default function Products() {
     const handleCreate = () => {
         setEditingProduct(null);
         setForm(emptyForm);
+        setMedia([]);
+        setMediaReady(true);
+        setMediaLoading(false);
         setError(null);
         setShowModal(true);
     };
@@ -229,6 +244,23 @@ export default function Products() {
 
         setError(null);
         setShowModal(true);
+
+        setMedia([]);
+        setMediaReady(false);
+        setMediaLoading(true);
+
+        getProductMedia(product.id)
+            .then((items) => {
+                setMedia(items);
+                setMediaReady(true);
+            })
+            .catch((err) => {
+                console.error("Failed to load product media:", err);
+                setError(
+                    "Could not load this product's extra photos/videos. They will not be changed when you save."
+                );
+            })
+            .finally(() => setMediaLoading(false));
     };
 
     /*
@@ -245,6 +277,8 @@ export default function Products() {
         setShowModal(false);
         setEditingProduct(null);
         setForm(emptyForm);
+        setMedia([]);
+        setMediaReady(true);
     };
 
     /*
@@ -305,6 +339,8 @@ export default function Products() {
             setSaving(true);
             setError(null);
 
+            let saved: Product;
+
             if (editingProduct) {
                 const updated = await updateProduct(
                     editingProduct.id,
@@ -318,6 +354,8 @@ export default function Products() {
                             : product
                     )
                 );
+
+                saved = updated;
             } else {
                 const created = await createProduct(request);
 
@@ -325,6 +363,28 @@ export default function Products() {
                     created,
                     ...previous,
                 ]);
+
+                saved = created;
+            }
+
+            // Extra photos / videos (only if the saved list was loaded)
+            if (mediaReady) {
+                try {
+                    const savedMedia = await saveProductMedia(saved.id, media);
+                    setMedia(savedMedia);
+                } catch (mediaErr) {
+                    console.error("Failed to save product media:", mediaErr);
+                    const message =
+                        (mediaErr as { response?: { data?: { message?: string } } })
+                            ?.response?.data?.message;
+                    // Product is saved: switch to edit mode so a retry updates it
+                    setEditingProduct(saved);
+                    setError(
+                        "Product saved, but the extra photos/videos were not: " +
+                            (message || "please try again.")
+                    );
+                    return;
+                }
             }
 
             handleCloseModal();
@@ -1172,6 +1232,29 @@ export default function Products() {
                                         className="h-10 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] pl-9 pr-3 text-sm text-[var(--color-text)] outline-none transition placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]"
                                     />
                                 </div>
+                            </div>
+
+                            {/* Extra photos / videos */}
+                            <div>
+                                <label className="mb-1.5 block text-xs font-medium text-[var(--color-text-secondary)]">
+                                    More photos &amp; videos
+                                </label>
+
+                                <p className="mb-2 text-[11px] text-[var(--color-text-muted)]">
+                                    Sent on WhatsApp after the main photo, in this order. Up to 10 photos and 2 videos (MP4, max 16 MB).
+                                </p>
+
+                                {mediaLoading ? (
+                                    <p className="text-xs text-[var(--color-text-muted)]">
+                                        Loading photos &amp; videos...
+                                    </p>
+                                ) : (
+                                    <MediaGalleryUpload
+                                        value={media}
+                                        onChange={setMedia}
+                                        disabled={saving || !mediaReady}
+                                    />
+                                )}
                             </div>
 
                             {/* Description */}
