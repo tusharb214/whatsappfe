@@ -1,7 +1,12 @@
 import { storage } from "../utils/storage";
 
 // const API_BASE_URL = "http://localhost:8080";
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+// VITE_API_BASE_URL may end with "/api" (axios uses it that way).
+// The endpoints in this file already start with "/api", so strip it here
+// to avoid "/api/api/...".
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "")
+  .replace(/\/+$/, "")
+  .replace(/\/api$/, "");
 
 export interface User {
   id: number;
