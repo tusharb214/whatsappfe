@@ -4,11 +4,14 @@ import { Outlet, useLocation } from "react-router-dom";
 import Header from "./Header";
 import PageContainer from "./PageContainer";
 import Sidebar from "./Sidebar";
+import { useFeatureAccess } from "../../hooks/useFeatureAccess";
 
 export default function MainLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const location = useLocation();
+  const { isBlocked } = useFeatureAccess();
+  const pageBlocked = isBlocked(location.pathname);
 
   const getPageInfo = () => {
     const path = location.pathname;
@@ -136,7 +139,16 @@ export default function MainLayout() {
         {/* Page content */}
 
         <PageContainer>
-          <Outlet />
+          {pageBlocked ? (
+            <div className="mx-auto mt-16 max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center">
+              <p className="text-lg font-semibold text-slate-900">This feature is not enabled</p>
+              <p className="mt-2 text-sm text-slate-500">
+                It is not part of your account yet. Contact SiteGenius support to enable it.
+              </p>
+            </div>
+          ) : (
+            <Outlet />
+          )}
         </PageContainer>
 
       </div>

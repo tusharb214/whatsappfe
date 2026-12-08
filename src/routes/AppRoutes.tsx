@@ -24,6 +24,9 @@ import ConnectWhatsApp from "../pages/whatsapp/ConnectWhatsApp";
 import SuperAdminDashboard from "../pages/super-admin/SuperAdminDashboard";
 import SuperAdminCompanies from "../pages/super-admin/SuperAdminCompanies";
 import SuperAdminUsers from "../pages/super-admin/SuperAdminUsers";
+import SuperAdminOrganizations from "../pages/super-admin/SuperAdminOrganizations";
+import SuperAdminOrganizationDetail from "../pages/super-admin/SuperAdminOrganizationDetail";
+import SuperAdminFeatures from "../pages/super-admin/SuperAdminFeatures";
 import FlowBuilder from "../pages/flows/FlowBuilder";
 import { useParams } from "react-router-dom";
 import Flows from "../pages/flows/Flows";
@@ -97,6 +100,21 @@ export default function AppRoutes() {
             <Route
               path="/super-admin/users"
               element={<SuperAdminUsers />}
+            />
+
+            <Route
+              path="/super-admin/organizations"
+              element={<SuperAdminOrganizations />}
+            />
+
+            <Route
+              path="/super-admin/organizations/:id"
+              element={<SuperAdminOrganizationDetail />}
+            />
+
+            <Route
+              path="/super-admin/features"
+              element={<SuperAdminFeatures />}
             />
 
           </Route>

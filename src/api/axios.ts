@@ -64,6 +64,19 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem("accessToken");
+
+      // Super admin stopped the service / disabled the user: log out with the reason
+      if (error.response?.data?.code === "ACCOUNT_BLOCKED") {
+        localStorage.removeItem("authUser");
+        try {
+          sessionStorage.setItem("authMessage", error.response.data.message ?? "Your access has been stopped.");
+        } catch {
+          // ignore
+        }
+        if (!window.location.pathname.startsWith("/login")) {
+          window.location.href = "/login";
+        }
+      }
     }
 
     return Promise.reject(error);

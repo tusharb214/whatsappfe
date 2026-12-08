@@ -16,16 +16,31 @@
   Workflow,
   CreditCard,
   Plug,
+  ToggleRight,
 } from "lucide-react";
 
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, type NavLinkProps } from "react-router-dom";
+import { useFeatureAccess } from "../../hooks/useFeatureAccess";
 
 import { useAuth } from "../../hooks/useAuth";
 
 interface SidebarProps {
   isOpen?: boolean;
   onClose?: () => void;
+}
+
+/*
+ * Menu link that disappears when the super admin turned its page off
+ * for this organization.
+ */
+function GuardedNavLink(props: NavLinkProps) {
+  const { isBlocked } = useFeatureAccess();
+  const to = typeof props.to === "string" ? props.to : props.to.pathname ?? "";
+  if (to && isBlocked(to)) {
+    return null;
+  }
+  return <NavLink {...props} />;
 }
 
 export default function Sidebar({
@@ -108,7 +123,7 @@ export default function Sidebar({
 
         <div className="sidebar-brand">
 
-          <NavLink
+          <GuardedNavLink
             to={
               isSuperAdmin
                 ? "/super-admin/dashboard"
@@ -134,7 +149,7 @@ export default function Sidebar({
 
             </div>
 
-          </NavLink>
+          </GuardedNavLink>
 
 
           {/* Mobile close */}
@@ -179,7 +194,7 @@ export default function Sidebar({
                 const Icon = item.icon;
 
                 return (
-                  <NavLink
+                  <GuardedNavLink
                     key={item.path}
                     to={item.path}
                     onClick={onClose}
@@ -207,7 +222,7 @@ export default function Sidebar({
                       </span>
                     )}
 
-                  </NavLink>
+                  </GuardedNavLink>
                 );
               })}
 
@@ -257,7 +272,7 @@ export default function Sidebar({
               {catalogueOpen && (
                 <div className="sidebar-submenu">
 
-                  <NavLink
+                  <GuardedNavLink
                     to="/catalogue/products"
                     onClick={onClose}
                     className={({ isActive }) =>
@@ -275,10 +290,10 @@ export default function Sidebar({
                       Products
                     </span>
 
-                  </NavLink>
+                  </GuardedNavLink>
 
 
-                  <NavLink
+                  <GuardedNavLink
                     to="/catalogue/categories"
                     onClick={onClose}
                     className={({ isActive }) =>
@@ -296,14 +311,14 @@ export default function Sidebar({
                       Categories
                     </span>
 
-                  </NavLink>
+                  </GuardedNavLink>
 
 
                    
 
                 </div>
               )}
-              <NavLink
+              <GuardedNavLink
                     to="/orders"
                     onClick={onClose}
                     className={({ isActive }) =>
@@ -321,9 +336,9 @@ export default function Sidebar({
                       Orders
                     </span>
 
-                  </NavLink>
+                  </GuardedNavLink>
 
-              <NavLink
+              <GuardedNavLink
                 to="/subscriptions"
                 onClick={onClose}
                 className={({ isActive }) =>
@@ -336,9 +351,9 @@ export default function Sidebar({
               >
                 <CreditCard size={15} />
                 <span>Subscriptions</span>
-              </NavLink>
+              </GuardedNavLink>
 
-              <NavLink
+              <GuardedNavLink
                 to="/memberships"
                 onClick={onClose}
                 className={({ isActive }) =>
@@ -351,14 +366,14 @@ export default function Sidebar({
               >
                 <CreditCard size={15} />
                 <span>Memberships</span>
-              </NavLink>
+              </GuardedNavLink>
 
 
               {/* =====================================
                   WHATSAPP
                  ===================================== */}
 
-              <NavLink
+              <GuardedNavLink
                 to="/whatsapp"
                 onClick={onClose}
                 className={({ isActive }) =>
@@ -381,7 +396,7 @@ export default function Sidebar({
 
                 <span className="sidebar-live-dot" />
 
-              </NavLink>
+              </GuardedNavLink>
 
 
               {/* =====================================
@@ -393,7 +408,7 @@ export default function Sidebar({
               </div>
 
 
-              <NavLink
+              <GuardedNavLink
                 to="/team"
                 onClick={onClose}
                 className={({ isActive }) =>
@@ -414,12 +429,12 @@ export default function Sidebar({
                   Team
                 </span>
 
-              </NavLink>
+              </GuardedNavLink>
 
 
               {/* Settings */}
 
-              <NavLink
+              <GuardedNavLink
                 to="/settings"
                 onClick={onClose}
                 className={({ isActive }) =>
@@ -440,7 +455,7 @@ export default function Sidebar({
                   Settings
                 </span>
 
-              </NavLink>
+              </GuardedNavLink>
 
 
               {/* =====================================
@@ -456,7 +471,7 @@ export default function Sidebar({
 
                   {/* Analytics */}
 
-                  <NavLink
+                  <GuardedNavLink
                     to="/analytics"
                     onClick={onClose}
                     className={({ isActive }) =>
@@ -477,12 +492,12 @@ export default function Sidebar({
                       Analytics
                     </span>
 
-                  </NavLink>
+                  </GuardedNavLink>
 
 
                   {/* Templates */}
 
-                  <NavLink
+                  <GuardedNavLink
                     to="/templates"
                     onClick={onClose}
                     className={({ isActive }) =>
@@ -503,12 +518,12 @@ export default function Sidebar({
                       Templates
                     </span>
 
-                  </NavLink>
+                  </GuardedNavLink>
 
 
                   {/* Integrations (Shopify, ...) */}
 
-                  <NavLink
+                  <GuardedNavLink
                     to="/integrations"
                     onClick={onClose}
                     className={({ isActive }) =>
@@ -529,7 +544,7 @@ export default function Sidebar({
                       Integrations
                     </span>
 
-                  </NavLink>
+                  </GuardedNavLink>
 
                 </>
               )}
@@ -556,7 +571,7 @@ export default function Sidebar({
 
               {/* Dashboard */}
 
-              <NavLink
+              <GuardedNavLink
                 to="/super-admin/dashboard"
                 onClick={onClose}
                 className={({ isActive }) =>
@@ -577,12 +592,12 @@ export default function Sidebar({
                   Dashboard
                 </span>
 
-              </NavLink>
+              </GuardedNavLink>
 
 
               {/* Companies */}
 
-              <NavLink
+              <GuardedNavLink
                 to="/super-admin/companies"
                 onClick={onClose}
                 className={({ isActive }) =>
@@ -603,12 +618,12 @@ export default function Sidebar({
                   Companies
                 </span>
 
-              </NavLink>
+              </GuardedNavLink>
 
 
               {/* Users */}
 
-              <NavLink
+              <GuardedNavLink
                 to="/super-admin/users"
                 onClick={onClose}
                 className={({ isActive }) =>
@@ -629,7 +644,59 @@ export default function Sidebar({
                   Users
                 </span>
 
-              </NavLink>
+              </GuardedNavLink>
+
+
+              {/* Organizations: status, users, payments, features */}
+
+              <GuardedNavLink
+                to="/super-admin/organizations"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `sidebar-nav-item ${
+                    isActive
+                      ? "sidebar-nav-item-active"
+                      : ""
+                  }`
+                }
+              >
+
+                <Building2
+                  size={18}
+                  strokeWidth={1.9}
+                />
+
+                <span>
+                  Organizations &amp; billing
+                </span>
+
+              </GuardedNavLink>
+
+
+              {/* Features */}
+
+              <GuardedNavLink
+                to="/super-admin/features"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `sidebar-nav-item ${
+                    isActive
+                      ? "sidebar-nav-item-active"
+                      : ""
+                  }`
+                }
+              >
+
+                <ToggleRight
+                  size={18}
+                  strokeWidth={1.9}
+                />
+
+                <span>
+                  Features
+                </span>
+
+              </GuardedNavLink>
 
             </>
           )}

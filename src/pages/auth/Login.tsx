@@ -18,7 +18,16 @@ export default function Login() {
   const [password, setPassword] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => {
+    // Set by api/axios.ts when the super admin stopped the service
+    try {
+      const message = sessionStorage.getItem("authMessage") ?? "";
+      sessionStorage.removeItem("authMessage");
+      return message;
+    } catch {
+      return "";
+    }
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (
@@ -55,7 +64,10 @@ export default function Login() {
       if (status === 401) {
         setError("Invalid email or password.");
       } else if (status === 403) {
-        setError("You do not have permission to access this account.");
+        setError(
+          err?.response?.data?.message ||
+            "You do not have permission to access this account."
+        );
       } else if (status >= 500) {
         setError("Server error. Please try again later.");
       } else {
