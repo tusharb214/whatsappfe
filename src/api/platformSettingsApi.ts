@@ -14,6 +14,12 @@ export interface PlatformSettings {
   metaCostWindowDaysInUse: number;
   metaCostLastSyncAt: string | null;
   metaCostLastSyncResult: string | null;
+  consentStopKeywords: string | null;
+  consentStartKeywords: string | null;
+  consentStopKeywordsInUse: string;
+  consentStartKeywordsInUse: string;
+  consentStopReply: string | null;
+  consentStartReply: string | null;
   encryptionReady: boolean;
   rechargeReady: boolean;
   updatedAt: Record<string, string | null>;
@@ -33,6 +39,10 @@ export interface PlatformSettingsSave {
   walletMaxRecharge?: string;
   walletCurrency?: string;
   metaCostWindowDays?: string;
+  consentStopKeywords?: string;
+  consentStartKeywords?: string;
+  consentStopReply?: string;
+  consentStartReply?: string;
 }
 
 const base = "/super-admin/platform-settings";

@@ -20,6 +20,8 @@ import {
 } from "../../api/contactApi";
 
  import { useAuth } from "../../hooks/useAuth";
+import MarketingConsentCell from "../../components/contacts/MarketingConsentCell";
+import { getConsentMap, type ContactConsent } from "../../api/consentApi";
 
 type ContactForm = {
   name: string;
@@ -55,6 +57,11 @@ export default function Contacts() {
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
+  // WhatsApp marketing consent per contact (loaded separately; never blocks the list)
+  const [consentMap, setConsentMap] = useState<Record<number, ContactConsent>>({});
+  const updateConsent = (c: ContactConsent) =>
+    setConsentMap((previous) => ({ ...previous, [c.contactId]: c }));
+
   /*
    * ---------------------------------------------------------
    * LOAD CONTACTS
@@ -69,6 +76,10 @@ export default function Contacts() {
       const data = await getContacts();
 
       setContacts(data);
+
+      getConsentMap()
+        .then(setConsentMap)
+        .catch((consentError) => console.error("Failed to load marketing consent:", consentError));
     } catch (err) {
       console.error("Failed to load contacts:", err);
       setError("Failed to load contacts.");
@@ -529,6 +540,10 @@ export default function Contacts() {
                       </th>
 
                       <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                        Marketing
+                      </th>
+
+                      <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
                         Added
                       </th>
 
@@ -602,6 +617,16 @@ export default function Contacts() {
                           >
                             {contact.status}
                           </span>
+                        </td>
+
+                        {/* WhatsApp marketing consent */}
+                        <td className="px-4 py-3.5">
+                          <MarketingConsentCell
+                            contactId={contact.id}
+                            consent={consentMap[contact.id]}
+                            canEdit={user?.role === "ADMIN"}
+                            onChanged={updateConsent}
+                          />
                         </td>
 
                         {/* Date */}
@@ -684,6 +709,15 @@ export default function Contacts() {
                           >
                             {contact.status}
                           </span>
+                        </div>
+
+                        <div className="mt-2">
+                          <MarketingConsentCell
+                            contactId={contact.id}
+                            consent={consentMap[contact.id]}
+                            canEdit={user?.role === "ADMIN"}
+                            onChanged={updateConsent}
+                          />
                         </div>
 
                         <div className="mt-3 space-y-1.5">

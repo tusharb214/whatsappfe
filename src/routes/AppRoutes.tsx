@@ -31,6 +31,9 @@ import SuperAdminRateCards from "../pages/super-admin/SuperAdminRateCards";
 import SuperAdminWalletReport from "../pages/super-admin/SuperAdminWalletReport";
 import SuperAdminPlatformSettings from "../pages/super-admin/SuperAdminPlatformSettings";
 import WalletPage from "../pages/wallet/WalletPage";
+import Templates from "../pages/templates/Templates";
+import TemplateForm from "../pages/templates/TemplateForm";
+import TemplateDetails from "../pages/templates/TemplateDetails";
 import FlowBuilder from "../pages/flows/FlowBuilder";
 import { useParams } from "react-router-dom";
 import Flows from "../pages/flows/Flows";
@@ -225,6 +228,23 @@ export default function AppRoutes() {
             <Route
               path="/wallet"
               element={<WalletPage />}
+            />
+
+            {/* Templates */}
+
+            <Route
+              path="/templates"
+              element={<Templates />}
+            />
+
+            <Route
+              path="/templates/new"
+              element={<TemplateForm />}
+            />
+
+            <Route
+              path="/templates/:id"
+              element={<TemplateDetails />}
             />
 
             {/* Flows */}
