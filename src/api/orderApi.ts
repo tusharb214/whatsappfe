@@ -2,13 +2,13 @@ import api from "./axios";
 
 export type OrderStatus =
     | "NEW" | "CONFIRMED" | "PROCESSING" | "READY"
-    | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
+    | "SHIPPED" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
 
 export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
 
 export const ORDER_STATUSES: OrderStatus[] = [
     "NEW", "CONFIRMED", "PROCESSING", "READY",
-    "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED",
+    "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED",
 ];
 
 export const PAYMENT_STATUSES: PaymentStatus[] = [
@@ -39,6 +39,9 @@ export interface Order {
     shippingAddress?: string | null;
     customerPhone?: string | null;
     customerName?: string | null;
+    // Store orders (Shopify): source = "SHOPIFY", externalOrderNumber = "#1001"
+    source?: string | null;
+    externalOrderNumber?: string | null;
     items: OrderItem[];
     createdAt: string;
 }

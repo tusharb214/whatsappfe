@@ -178,6 +178,12 @@ export default function OrdersPage() {
                                 >
                                     <td className="px-4 py-3">
                                         <p className="font-semibold text-slate-900">{order.orderNumber}</p>
+                                        {order.source && order.source !== "WHATSAPP" && (
+                                            <span className="mt-0.5 inline-block rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700">
+                                                {order.source === "SHOPIFY" ? "Shopify" : order.source}
+                                                {order.externalOrderNumber ? ` ${order.externalOrderNumber}` : ""}
+                                            </span>
+                                        )}
                                         <p className="text-[10px] text-slate-400">
                                             {new Date(order.createdAt).toLocaleString("en-IN")}
                                         </p>

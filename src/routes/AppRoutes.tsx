@@ -31,6 +31,7 @@ import OrdersPage from "../pages/orders/OrdersPage";
 import SubscriptionsPage from "../pages/subscriptions/SubscriptionsPage";
 import MembershipsPage from "../pages/memberships/MembershipsPage";
 import Settings from "../pages/settings/Settings";
+import Integrations from "../pages/integrations/Integrations";
 
 import MainLayout from "../components/layout/MainLayout";
 
@@ -177,6 +178,11 @@ export default function AppRoutes() {
             <Route
               path="/settings"
               element={<Settings />}
+            />
+
+            <Route
+              path="/integrations"
+              element={<Integrations />}
             />
 
             {/* Flows */}

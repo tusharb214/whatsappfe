@@ -15,6 +15,7 @@
   X,
   Workflow,
   CreditCard,
+  Plug,
 } from "lucide-react";
 
 import { useState } from "react";
@@ -500,6 +501,32 @@ export default function Sidebar({
 
                     <span>
                       Templates
+                    </span>
+
+                  </NavLink>
+
+
+                  {/* Integrations (Shopify, ...) */}
+
+                  <NavLink
+                    to="/integrations"
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      `sidebar-nav-item ${
+                        isActive
+                          ? "sidebar-nav-item-active"
+                          : ""
+                      }`
+                    }
+                  >
+
+                    <Plug
+                      size={18}
+                      strokeWidth={1.9}
+                    />
+
+                    <span>
+                      Integrations
                     </span>
 
                   </NavLink>
