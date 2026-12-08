@@ -35,8 +35,9 @@ export default function SuperAdminWalletReport() {
   const cards = report
     ? [
         { label: "Charged to organizations", value: money(report.totals.charged, cur) },
-        { label: "Meta cost", value: money(report.totals.metaCost, cur) },
-        { label: "Your profit", value: money(report.totals.profit, cur), strong: true },
+        { label: "Meta cost (actual, from Meta billing)", value: money(report.totals.actualMetaCost, cur) },
+        { label: "Your profit (charged - actual Meta cost)", value: money(report.totals.actualProfit, cur), strong: true },
+        { label: "Meta cost (rate card estimate)", value: money(report.totals.metaCost, cur) },
         { label: "Recharges received", value: money(report.totals.recharged, cur) },
         { label: "Paid messages", value: String(report.totals.messages) },
         { label: "Balance held in wallets", value: money(report.totals.walletBalances, cur) },
@@ -77,7 +78,14 @@ export default function SuperAdminWalletReport() {
             </div>
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs text-slate-600">
+            {report.metaCostLastSyncAt
+              ? <>Actual Meta cost last synced {new Date(report.metaCostLastSyncAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}. {report.metaCostLastSyncResult}</>
+              : <>Actual Meta cost has not been synced yet (Rate card, Sync Meta cost now).</>}
+            {" "}Until Meta bills you through a credit line, the actual Meta cost is paid by each organization's own card, not by you.
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {cards.map((c) => (
               <div key={c.label} className="rounded-xl border border-slate-200 bg-white p-4">
                 <div className="text-xs text-slate-500">{c.label}</div>
@@ -96,7 +104,7 @@ export default function SuperAdminWalletReport() {
                   <th className="px-4 py-3 text-right">Adjusted</th>
                   <th className="px-4 py-3 text-right">Messages</th>
                   <th className="px-4 py-3 text-right">Charged</th>
-                  <th className="px-4 py-3 text-right">Meta cost</th>
+                  <th className="px-4 py-3 text-right">Meta cost (actual)</th>
                   <th className="px-4 py-3 text-right">Profit</th>
                 </tr>
               </thead>
@@ -116,8 +124,11 @@ export default function SuperAdminWalletReport() {
                       {o.unpricedMessages > 0 && <span className="ml-1 text-xs text-amber-600">({o.unpricedMessages} unpriced)</span>}
                     </td>
                     <td className="px-4 py-3 text-right">{money(o.charged, cur)}</td>
-                    <td className="px-4 py-3 text-right">{money(o.metaCost, cur)}</td>
-                    <td className={`px-4 py-3 text-right font-medium ${o.profit < 0 ? "text-red-600" : "text-emerald-700"}`}>{money(o.profit, cur)}</td>
+                    <td className="px-4 py-3 text-right">
+                      {money(o.actualMetaCost, cur)}
+                      <div className="text-[11px] text-slate-400">est. {money(o.metaCost, cur)}</div>
+                    </td>
+                    <td className={`px-4 py-3 text-right font-medium ${o.actualProfit < 0 ? "text-red-600" : "text-emerald-700"}`}>{money(o.actualProfit, cur)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -132,7 +143,7 @@ export default function SuperAdminWalletReport() {
                     <th className="px-4 py-3">Category</th>
                     <th className="px-4 py-3 text-right">Messages</th>
                     <th className="px-4 py-3 text-right">Charged</th>
-                    <th className="px-4 py-3 text-right">Meta cost</th>
+                    <th className="px-4 py-3 text-right">Meta cost (actual)</th>
                     <th className="px-4 py-3 text-right">Profit</th>
                   </tr>
                 </thead>
@@ -142,8 +153,8 @@ export default function SuperAdminWalletReport() {
                       <td className="px-4 py-3 font-medium">{c.category}</td>
                       <td className="px-4 py-3 text-right">{c.messages}</td>
                       <td className="px-4 py-3 text-right">{money(c.charged, cur)}</td>
-                      <td className="px-4 py-3 text-right">{money(c.metaCost, cur)}</td>
-                      <td className="px-4 py-3 text-right font-medium">{money(c.profit, cur)}</td>
+                      <td className="px-4 py-3 text-right">{money(c.actualMetaCost, cur)}</td>
+                      <td className="px-4 py-3 text-right font-medium">{money(c.actualProfit, cur)}</td>
                     </tr>
                   ))}
                 </tbody>

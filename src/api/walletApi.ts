@@ -77,11 +77,20 @@ export const verifyRecharge = async (body: {
 
 const sa = "/super-admin";
 
+export type PriceMode = "FIXED" | "MARKUP_PERCENT" | "FIXED_MARGIN";
+
 export interface RateCard {
   id: number;
   countryPrefix: string;
   category: string;
   metaCost: number;
+  metaCostAuto: boolean;
+  metaCostSyncedAt: string | null;
+  metaCostSampleVolume: number | null;
+  priceMode: PriceMode;
+  markupValue: number | null;
+  fixedPrice: number;
+  /** Effective price charged now (computed from the mode). */
   sellPrice: number;
   margin: number;
   currency: string;
@@ -94,16 +103,22 @@ export interface RateCardRequest {
   countryPrefix: string;
   category: string;
   metaCost: number;
-  sellPrice: number;
+  sellPrice?: number;
   currency?: string;
   active: boolean;
   notes?: string;
+  priceMode: PriceMode;
+  markupValue?: number;
+  metaCostAuto: boolean;
 }
 
 export interface RateOverride {
   id: number;
   countryPrefix: string;
   category: string;
+  priceMode: PriceMode;
+  markupValue: number | null;
+  metaCost: number | null;
   sellPrice: number;
 }
 
@@ -136,6 +151,8 @@ export interface ReportRow {
   profit: number;
   messages: number;
   unpricedMessages: number;
+  actualMetaCost: number;
+  actualProfit: number;
 }
 
 export interface CategoryRow {
@@ -144,6 +161,8 @@ export interface CategoryRow {
   charged: number;
   metaCost: number;
   profit: number;
+  actualMetaCost: number;
+  actualProfit: number;
 }
 
 export interface WalletReport {
@@ -158,9 +177,37 @@ export interface WalletReport {
     messages: number;
     unpricedMessages: number;
     walletBalances: number;
+    actualMetaCost: number;
+    actualProfit: number;
   };
   organizations: ReportRow[];
   categories: CategoryRow[];
+  metaCostLastSyncAt: string | null;
+  metaCostLastSyncResult: string | null;
+}
+
+export interface UnpricedUsage {
+  countryPrefix: string;
+  category: string;
+  currency: string | null;
+  volume: number;
+  cost: number;
+  metaCostPerMessage: number | null;
+}
+
+export interface MetaCostStatus {
+  lastSyncAt: string | null;
+  lastSyncResult: string | null;
+  windowDays: number;
+  unpriced: UnpricedUsage[];
+}
+
+export interface MetaCostSyncResult {
+  ok: boolean;
+  message: string;
+  accounts?: number;
+  accountsOk?: number;
+  rateCardRowsUpdated?: number;
 }
 
 export const getRateCards = async () => (await api.get<RateCard[]>(`${sa}/rate-cards`)).data;
@@ -178,10 +225,16 @@ export const updateOrgWalletSettings = async (
   lowBalanceThreshold: number | null,
   creditLimit: number
 ) => (await api.put<WalletDetail>(`${sa}/organizations/${orgId}/wallet/settings`, { lowBalanceThreshold, creditLimit })).data;
-export const saveRateOverride = async (orgId: number, r: { countryPrefix: string; category: string; sellPrice: number }) =>
+export const saveRateOverride = async (
+  orgId: number,
+  r: { countryPrefix: string; category: string; priceMode: PriceMode; sellPrice?: number; markupValue?: number }
+) =>
   (await api.put<RateOverride[]>(`${sa}/organizations/${orgId}/rate-overrides`, r)).data;
 export const deleteRateOverride = async (orgId: number, overrideId: number) =>
   (await api.delete<RateOverride[]>(`${sa}/organizations/${orgId}/rate-overrides/${overrideId}`)).data;
+
+export const getMetaCostStatus = async () => (await api.get<MetaCostStatus>(`${sa}/meta-cost/status`)).data;
+export const syncMetaCost = async () => (await api.post<MetaCostSyncResult>(`${sa}/meta-cost/sync`)).data;
 
 export const getWalletReport = async (from?: string, to?: string) =>
   (await api.get<WalletReport>(`${sa}/wallet-report`, { params: { from: from || undefined, to: to || undefined } })).data;
@@ -206,6 +259,24 @@ export const money = (value: number | null | undefined, currency = "INR", digits
     return `${currency} ${n.toFixed(digits)}`;
   }
 };
+
+export const PRICE_MODE_LABELS: Record<PriceMode, string> = {
+  MARKUP_PERCENT: "Markup % on Meta cost",
+  FIXED_MARGIN: "Fixed margin on Meta cost",
+  FIXED: "Fixed price",
+};
+
+/** Same formula as the backend (WalletService.price). */
+export const computePrice = (mode: PriceMode, markup: number | null | undefined, fixed: number | null | undefined, metaCost: number | null | undefined) => {
+  const m = Number(metaCost ?? 0);
+  const v = Number(markup ?? 0);
+  if (mode === "MARKUP_PERCENT") return Math.round(m * (1 + v / 100) * 10000) / 10000;
+  if (mode === "FIXED_MARGIN") return Math.round((m + v) * 10000) / 10000;
+  return Number(fixed ?? 0);
+};
+
+export const modeSummary = (mode: PriceMode, markup: number | null | undefined, currency = "INR") =>
+  mode === "MARKUP_PERCENT" ? `Meta + ${Number(markup ?? 0)}%` : mode === "FIXED_MARGIN" ? `Meta + ${money(markup, currency)}` : "Fixed";
 
 export const countryLabel = (prefix: string) => (prefix === "*" ? "All other countries" : `+${prefix}`);
 

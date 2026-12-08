@@ -28,6 +28,7 @@ export default function SuperAdminPlatformSettings() {
   const [minRecharge, setMinRecharge] = useState("");
   const [maxRecharge, setMaxRecharge] = useState("");
   const [currency, setCurrency] = useState("");
+  const [windowDays, setWindowDays] = useState("");
 
   const apply = (d: PlatformSettings) => {
     setS(d);
@@ -37,6 +38,7 @@ export default function SuperAdminPlatformSettings() {
     setMinRecharge(d.walletMinRecharge ?? "");
     setMaxRecharge(d.walletMaxRecharge ?? "");
     setCurrency(d.walletCurrency ?? "");
+    setWindowDays(d.metaCostWindowDays ?? "");
   };
 
   const load = useCallback(async () => {
@@ -84,6 +86,11 @@ export default function SuperAdminPlatformSettings() {
         walletCurrency: currency.trim(),
       }));
     }, "Recharge settings saved.");
+
+  const saveMetaCost = () =>
+    run(async () => {
+      apply(await savePlatformSettings({ metaCostWindowDays: windowDays.trim() }));
+    }, "Meta cost setting saved. It applies from the next sync.");
 
   const clearSecret = (which: "key" | "webhook") => {
     if (!window.confirm(which === "key" ? "Remove the saved Key Secret? Online recharge will stop." : "Remove the saved Webhook Secret?")) return;
@@ -243,6 +250,26 @@ export default function SuperAdminPlatformSettings() {
         <button type="button" disabled={busy} onClick={() => void saveWallet()}
           className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
           Save recharge limits
+        </button>
+      </div>
+
+      {/* Meta cost sync */}
+      <div className={`${box} space-y-4`}>
+        <h2 className="font-semibold text-slate-900">Meta cost sync</h2>
+        <p className="text-xs text-slate-500">
+          Every night the platform reads what Meta actually billed each connected WhatsApp account and updates the rate card's Meta cost.
+          {s.metaCostLastSyncAt ? ` Last sync: ${when(s.metaCostLastSyncAt)}. ${s.metaCostLastSyncResult ?? ""}` : " Not synced yet."}
+        </p>
+        <div className="grid gap-4 md:grid-cols-3">
+          <label className="text-xs text-slate-600">Average Meta cost over the last (days)
+            <input className={input} type="number" min={1} max={90} step="1" placeholder={`Empty = ${s.metaCostWindowDaysInUse}`}
+              value={windowDays} onChange={(e) => setWindowDays(e.target.value)} />
+            <span className="mt-1 block text-[11px] text-slate-400">In use now: {s.metaCostWindowDaysInUse} days</span>
+          </label>
+        </div>
+        <button type="button" disabled={busy} onClick={() => void saveMetaCost()}
+          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+          Save
         </button>
       </div>
     </div>

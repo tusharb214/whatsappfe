@@ -3,14 +3,17 @@ import { Trash2 } from "lucide-react";
 import { apiMessage } from "../../api/superAdminApi";
 import {
   META_CATEGORY_SUGGESTIONS,
+  PRICE_MODE_LABELS,
   adjustOrgWallet,
   countryLabel,
   deleteRateOverride,
   getOrgWallet,
+  modeSummary,
   money,
   saveRateOverride,
   typeBadge,
   updateOrgWalletSettings,
+  type PriceMode,
   type WalletDetail,
 } from "../../api/walletApi";
 
@@ -29,7 +32,9 @@ export default function OrgWalletPanel({ orgId }: { orgId: number }) {
   const [adjNote, setAdjNote] = useState("");
   const [threshold, setThreshold] = useState("");
   const [credit, setCredit] = useState("0");
-  const [ov, setOv] = useState({ countryPrefix: "", category: "", sellPrice: "" });
+  const [ov, setOv] = useState<{ countryPrefix: string; category: string; priceMode: PriceMode; value: string }>(
+    { countryPrefix: "", category: "", priceMode: "MARKUP_PERCENT", value: "" }
+  );
 
   const apply = (d: WalletDetail) => {
     setW(d);
@@ -140,12 +145,15 @@ export default function OrgWalletPanel({ orgId }: { orgId: number }) {
         <div className="space-y-2">
           <h3 className="text-sm font-medium text-slate-800">Special prices for this organization</h3>
           {w.overrides.length === 0 ? (
-            <p className="text-xs text-slate-500">None. The rate card prices apply.</p>
+            <p className="text-xs text-slate-500">None. The rate card prices apply. Add one to give this organization its own margin.</p>
           ) : (
             <ul className="divide-y divide-slate-100 text-sm">
               {w.overrides.map((o) => (
                 <li key={o.id} className="flex items-center justify-between py-1.5">
-                  <span>{o.category} / {countryLabel(o.countryPrefix)}: <b>{money(o.sellPrice, cur)}</b></span>
+                  <span>
+                    {o.category} / {countryLabel(o.countryPrefix)}: <b>{money(o.sellPrice, cur)}</b>
+                    <span className="ml-1 text-xs text-slate-500">({modeSummary(o.priceMode, o.markupValue, cur)})</span>
+                  </span>
                   <button type="button" title="Remove" disabled={busy}
                     onClick={() => void run(async () => { await deleteRateOverride(orgId, o.id); await load(); }, "Special price removed.")}
                     className="rounded p-1 text-red-500 hover:bg-red-50">
@@ -155,20 +163,31 @@ export default function OrgWalletPanel({ orgId }: { orgId: number }) {
               ))}
             </ul>
           )}
-          <div className="grid grid-cols-3 gap-2">
-            <input className={input} placeholder="91" value={ov.countryPrefix} onChange={(e) => setOv({ ...ov, countryPrefix: e.target.value })} />
+          <div className="grid grid-cols-2 gap-2">
+            <input className={input} placeholder="Country code, e.g. 91" value={ov.countryPrefix} onChange={(e) => setOv({ ...ov, countryPrefix: e.target.value })} />
             <input className={input} list="org-meta-categories" placeholder="MARKETING" value={ov.category}
               onChange={(e) => setOv({ ...ov, category: e.target.value.toUpperCase() })} />
-            <input className={input} type="number" min={0} step="0.0001" placeholder="Price" value={ov.sellPrice}
-              onChange={(e) => setOv({ ...ov, sellPrice: e.target.value })} />
+            <select className={input} value={ov.priceMode} onChange={(e) => setOv({ ...ov, priceMode: e.target.value as PriceMode })}>
+              {(Object.keys(PRICE_MODE_LABELS) as PriceMode[]).map((m) => <option key={m} value={m}>{PRICE_MODE_LABELS[m]}</option>)}
+            </select>
+            <input className={input} type="number" min={0} step="0.0001"
+              placeholder={ov.priceMode === "MARKUP_PERCENT" ? "Markup %" : ov.priceMode === "FIXED_MARGIN" ? "Margin" : "Price"}
+              value={ov.value} onChange={(e) => setOv({ ...ov, value: e.target.value })} />
             <datalist id="org-meta-categories">
               {META_CATEGORY_SUGGESTIONS.map((c) => <option key={c} value={c} />)}
             </datalist>
           </div>
           <button type="button" disabled={busy}
             onClick={() => void run(async () => {
-              await saveRateOverride(orgId, { countryPrefix: ov.countryPrefix, category: ov.category, sellPrice: Number(ov.sellPrice) });
-              setOv({ countryPrefix: "", category: "", sellPrice: "" });
+              const value = ov.value === "" ? undefined : Number(ov.value);
+              await saveRateOverride(orgId, {
+                countryPrefix: ov.countryPrefix,
+                category: ov.category,
+                priceMode: ov.priceMode,
+                sellPrice: ov.priceMode === "FIXED" ? value : undefined,
+                markupValue: ov.priceMode === "FIXED" ? undefined : value,
+              });
+              setOv({ countryPrefix: "", category: "", priceMode: "MARKUP_PERCENT", value: "" });
               await load();
             }, "Special price saved.")}
             className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60">

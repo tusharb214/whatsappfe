@@ -10,6 +10,10 @@ export interface PlatformSettings {
   walletCurrency: string | null;
   walletCurrencyInUse: string;
   webhookUrl: string | null;
+  metaCostWindowDays: string | null;
+  metaCostWindowDaysInUse: number;
+  metaCostLastSyncAt: string | null;
+  metaCostLastSyncResult: string | null;
   encryptionReady: boolean;
   rechargeReady: boolean;
   updatedAt: Record<string, string | null>;
@@ -28,6 +32,7 @@ export interface PlatformSettingsSave {
   walletMinRecharge?: string;
   walletMaxRecharge?: string;
   walletCurrency?: string;
+  metaCostWindowDays?: string;
 }
 
 const base = "/super-admin/platform-settings";
