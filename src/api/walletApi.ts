@@ -15,8 +15,8 @@ export interface WalletSummary {
   monthSpent: number;
   monthMessages: number;
   rechargeEnabled: boolean;
-  minRecharge: number;
-  maxRecharge: number;
+  minRecharge: number | null;
+  maxRecharge: number | null;
   updatedAt: string | null;
 }
 

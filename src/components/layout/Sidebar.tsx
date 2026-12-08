@@ -20,6 +20,7 @@
   Wallet,
   IndianRupee,
   LineChart,
+  SlidersHorizontal,
 } from "lucide-react";
 
 import { useState } from "react";
@@ -775,6 +776,32 @@ export default function Sidebar({
 
                 <span>
                   Wallet report
+                </span>
+
+              </GuardedNavLink>
+
+
+              {/* Platform settings: Razorpay keys, recharge limits */}
+
+              <GuardedNavLink
+                to="/super-admin/platform-settings"
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `sidebar-nav-item ${
+                    isActive
+                      ? "sidebar-nav-item-active"
+                      : ""
+                  }`
+                }
+              >
+
+                <SlidersHorizontal
+                  size={18}
+                  strokeWidth={1.9}
+                />
+
+                <span>
+                  Platform settings
                 </span>
 
               </GuardedNavLink>

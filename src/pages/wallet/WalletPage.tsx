@@ -62,11 +62,11 @@ export default function WalletPage() {
       setError("Enter the amount to add.");
       return;
     }
-    if (value < wallet.minRecharge) {
+    if (wallet.minRecharge != null && value < wallet.minRecharge) {
       setError(`Minimum recharge is ${money(wallet.minRecharge, wallet.currency, 0)}.`);
       return;
     }
-    if (value > wallet.maxRecharge) {
+    if (wallet.maxRecharge != null && value > wallet.maxRecharge) {
       setError(`Maximum recharge is ${money(wallet.maxRecharge, wallet.currency, 0)}.`);
       return;
     }
@@ -163,9 +163,9 @@ export default function WalletPage() {
                   <input
                     className={input}
                     type="number"
-                    min={wallet.minRecharge}
+                    min={wallet.minRecharge ?? 1}
                     step="1"
-                    placeholder={`Min ${wallet.minRecharge}`}
+                    placeholder={wallet.minRecharge != null ? `Min ${wallet.minRecharge}` : "Amount"}
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                   />
@@ -179,7 +179,9 @@ export default function WalletPage() {
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {[500, 1000, 2000, 5000].filter((v) => v >= wallet.minRecharge && v <= wallet.maxRecharge).map((v) => (
+                  {[500, 1000, 2000, 5000]
+                    .filter((v) => (wallet.minRecharge == null || v >= wallet.minRecharge) && (wallet.maxRecharge == null || v <= wallet.maxRecharge))
+                    .map((v) => (
                     <button
                       key={v}
                       type="button"
