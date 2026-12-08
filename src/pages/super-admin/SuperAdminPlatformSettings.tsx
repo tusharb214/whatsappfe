@@ -33,6 +33,7 @@ export default function SuperAdminPlatformSettings() {
   const [startWords, setStartWords] = useState("");
   const [stopReply, setStopReply] = useState("");
   const [startReply, setStartReply] = useState("");
+  const [sendRate, setSendRate] = useState("");
 
   const apply = (d: PlatformSettings) => {
     setS(d);
@@ -47,6 +48,7 @@ export default function SuperAdminPlatformSettings() {
     setStartWords(d.consentStartKeywords ?? "");
     setStopReply(d.consentStopReply ?? "");
     setStartReply(d.consentStartReply ?? "");
+    setSendRate(d.campaignSendRatePerSecond ?? "");
   };
 
   const load = useCallback(async () => {
@@ -99,6 +101,11 @@ export default function SuperAdminPlatformSettings() {
     run(async () => {
       apply(await savePlatformSettings({ metaCostWindowDays: windowDays.trim() }));
     }, "Meta cost setting saved. It applies from the next sync.");
+
+  const saveCampaignSpeed = () =>
+    run(async () => {
+      apply(await savePlatformSettings({ campaignSendRatePerSecond: sendRate.trim() }));
+    }, "Campaign speed saved.");
 
   const saveConsent = () =>
     run(async () => {
@@ -286,6 +293,25 @@ export default function SuperAdminPlatformSettings() {
           </label>
         </div>
         <button type="button" disabled={busy} onClick={() => void saveMetaCost()}
+          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+          Save
+        </button>
+      </div>
+
+      {/* Campaign speed */}
+      <div className={`${box} space-y-4`}>
+        <h2 className="font-semibold text-slate-900">Campaign sending speed</h2>
+        <p className="text-xs text-slate-500">
+          Messages per second for all running campaigns together. Meta allows up to 80 per second per number; a lower speed is gentler on quality ratings.
+        </p>
+        <div className="grid gap-4 md:grid-cols-3">
+          <label className="text-xs text-slate-600">Messages per second (1-80)
+            <input className={input} type="number" min={1} max={80} placeholder={`Empty = ${s.campaignSendRateInUse}`}
+              value={sendRate} onChange={(e) => setSendRate(e.target.value)} />
+            <span className="mt-1 block text-[11px] text-slate-400">In use now: {s.campaignSendRateInUse}</span>
+          </label>
+        </div>
+        <button type="button" disabled={busy} onClick={() => void saveCampaignSpeed()}
           className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
           Save
         </button>

@@ -34,6 +34,9 @@ import WalletPage from "../pages/wallet/WalletPage";
 import Templates from "../pages/templates/Templates";
 import TemplateForm from "../pages/templates/TemplateForm";
 import TemplateDetails from "../pages/templates/TemplateDetails";
+import Campaigns from "../pages/campaigns/Campaigns";
+import CampaignWizard from "../pages/campaigns/CampaignWizard";
+import CampaignDetail from "../pages/campaigns/CampaignDetail";
 import FlowBuilder from "../pages/flows/FlowBuilder";
 import { useParams } from "react-router-dom";
 import Flows from "../pages/flows/Flows";
@@ -245,6 +248,28 @@ export default function AppRoutes() {
             <Route
               path="/templates/:id"
               element={<TemplateDetails />}
+            />
+
+            {/* Campaigns */}
+
+            <Route
+              path="/campaigns"
+              element={<Campaigns />}
+            />
+
+            <Route
+              path="/campaigns/new"
+              element={<CampaignWizard />}
+            />
+
+            <Route
+              path="/campaigns/:id/edit"
+              element={<CampaignWizard />}
+            />
+
+            <Route
+              path="/campaigns/:id"
+              element={<CampaignDetail />}
             />
 
             {/* Flows */}

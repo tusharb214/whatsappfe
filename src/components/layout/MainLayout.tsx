@@ -100,6 +100,13 @@ export default function MainLayout() {
       };
     }
 
+    if (path.startsWith("/campaigns")) {
+      return {
+        title: "Campaigns",
+        subtitle: "Send approved templates to many contacts",
+      };
+    }
+
     if (path.startsWith("/templates")) {
       return {
         title: "Templates",

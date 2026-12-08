@@ -20,6 +20,8 @@ export interface PlatformSettings {
   consentStartKeywordsInUse: string;
   consentStopReply: string | null;
   consentStartReply: string | null;
+  campaignSendRatePerSecond: string | null;
+  campaignSendRateInUse: number;
   encryptionReady: boolean;
   rechargeReady: boolean;
   updatedAt: Record<string, string | null>;
@@ -43,6 +45,7 @@ export interface PlatformSettingsSave {
   consentStartKeywords?: string;
   consentStopReply?: string;
   consentStartReply?: string;
+  campaignSendRatePerSecond?: string;
 }
 
 const base = "/super-admin/platform-settings";

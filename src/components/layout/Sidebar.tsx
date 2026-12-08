@@ -21,6 +21,7 @@
   IndianRupee,
   LineChart,
   SlidersHorizontal,
+  Megaphone,
 } from "lucide-react";
 
 import { useState } from "react";
@@ -546,6 +547,32 @@ export default function Sidebar({
 
                     <span>
                       Templates
+                    </span>
+
+                  </GuardedNavLink>
+
+
+                  {/* Campaigns */}
+
+                  <GuardedNavLink
+                    to="/campaigns"
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      `sidebar-nav-item ${
+                        isActive
+                          ? "sidebar-nav-item-active"
+                          : ""
+                      }`
+                    }
+                  >
+
+                    <Megaphone
+                      size={18}
+                      strokeWidth={1.9}
+                    />
+
+                    <span>
+                      Campaigns
                     </span>
 
                   </GuardedNavLink>
