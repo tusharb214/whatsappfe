@@ -21,6 +21,14 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
+    // File uploads: the default "application/json" header makes axios turn
+    // FormData into JSON, so the file never reaches the server ("Current request
+    // is not a multipart request"). Mark FormData as multipart; the browser then
+    // adds the correct boundary itself.
+    if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+      config.headers.set("Content-Type", "multipart/form-data");
+    }
+
     return config;
   },
   (error) => {
