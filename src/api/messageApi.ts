@@ -63,12 +63,42 @@ export interface MediaUploadResponse {
   size: number;
 }
 
+/**
+ * WhatsApp accepts only standard JPEG/PNG (RGB, 8-bit) images. Photos from cameras
+ * or the web are often CMYK, 16-bit, HEIC/AVIF or WebP renamed to .jpg, and Meta
+ * then fails the message with 131053 "Image is invalid". Re-draw every image as a
+ * normal RGB JPEG (max 4096 px, white background) before upload. If the browser
+ * cannot read the image, the original file is sent unchanged.
+ */
+const toWhatsAppJpeg = async (file: File): Promise<File> => {
+  if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 4096 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+    if (!blob) return file;
+    const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+    return new File([blob], name, { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+};
+
 export const uploadWhatsAppMedia = async (
   file: File
 ): Promise<MediaUploadResponse> => {
   const formData = new FormData();
 
-  formData.append("file", file);
+  formData.append("file", await toWhatsAppJpeg(file));
 
   const response = await api.post<MediaUploadResponse>(
     "/messages/media/upload",
