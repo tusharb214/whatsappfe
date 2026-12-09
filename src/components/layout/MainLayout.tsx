@@ -100,6 +100,13 @@ export default function MainLayout() {
       };
     }
 
+    if (path.startsWith("/appointments")) {
+      return {
+        title: "Appointments",
+        subtitle: "Bookings, services, staff and working hours",
+      };
+    }
+
     if (path.startsWith("/campaigns")) {
       return {
         title: "Campaigns",

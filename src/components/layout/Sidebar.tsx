@@ -22,6 +22,7 @@
   LineChart,
   SlidersHorizontal,
   Megaphone,
+  CalendarClock,
 } from "lucide-react";
 
 import { useState } from "react";
@@ -573,6 +574,32 @@ export default function Sidebar({
 
                     <span>
                       Campaigns
+                    </span>
+
+                  </GuardedNavLink>
+
+
+                  {/* Appointments */}
+
+                  <GuardedNavLink
+                    to="/appointments"
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      `sidebar-nav-item ${
+                        isActive
+                          ? "sidebar-nav-item-active"
+                          : ""
+                      }`
+                    }
+                  >
+
+                    <CalendarClock
+                      size={18}
+                      strokeWidth={1.9}
+                    />
+
+                    <span>
+                      Appointments
                     </span>
 
                   </GuardedNavLink>

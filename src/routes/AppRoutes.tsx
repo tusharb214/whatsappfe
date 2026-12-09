@@ -45,6 +45,10 @@ import SubscriptionsPage from "../pages/subscriptions/SubscriptionsPage";
 import MembershipsPage from "../pages/memberships/MembershipsPage";
 import Settings from "../pages/settings/Settings";
 import Integrations from "../pages/integrations/Integrations";
+import Appointments from "../pages/appointments/Appointments";
+import AppointmentServices from "../pages/appointments/AppointmentServices";
+import AppointmentStaff from "../pages/appointments/AppointmentStaff";
+import AppointmentSettingsPage from "../pages/appointments/AppointmentSettingsPage";
 
 import MainLayout from "../components/layout/MainLayout";
 
@@ -271,6 +275,13 @@ export default function AppRoutes() {
               path="/campaigns/:id"
               element={<CampaignDetail />}
             />
+
+            {/* Appointments */}
+
+            <Route path="/appointments" element={<Appointments />} />
+            <Route path="/appointments/services" element={<AppointmentServices />} />
+            <Route path="/appointments/staff" element={<AppointmentStaff />} />
+            <Route path="/appointments/settings" element={<AppointmentSettingsPage />} />
 
             {/* Flows */}
 
